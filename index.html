@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniSave - Pengunduh Medsos Universal</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            primary: '#6366f1', // Indigo
+                            secondary: '#a855f7', // Purple
+                            dark: '#0F0F0F',
+                            card: '#1E1E1E',
+                        }
+                    },
+                    animation: {
+                        'bounce-slow': 'bounce 3s infinite',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0F0F0F;
+            background-image: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #0F0F0F 70%);
+            color: white;
+            min-height: 100vh;
+        }
+        
+        .glass-panel {
+            background: rgba(30, 30, 30, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-modal {
+            background: rgba(20, 20, 20, 0.95);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .gradient-text {
+            background: linear-gradient(to right, #818cf8, #c084fc, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #6366f1;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Platform specific colors for badges */
+        .bg-youtube { background-color: #FF0000; }
+        .bg-tiktok { background-color: #000000; border: 1px solid #333; }
+        .bg-instagram { background: linear-gradient(45deg, #f09433 0%,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888 100%); }
+        .bg-facebook { background-color: #1877F2; }
+        .bg-twitter { background-color: #1DA1F2; }
+    </style>
+</head>
+<body class="flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="w-full py-4 px-6 border-b border-white/10 glass-panel sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-500 rounded-lg flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                    <i data-lucide="download" class="text-white w-5 h-5"></i>
+                </div>
+                <span class="text-xl font-bold tracking-tight">Uni<span class="text-indigo-400">Save</span></span>
+            </div>
+            <div class="hidden md:flex gap-6 text-sm text-gray-300">
+                <a href="#" class="hover:text-white transition-colors">Beranda</a>
+                <a href="#" class="hover:text-white transition-colors">Platform</a>
+                <a href="#" class="hover:text-white transition-colors">FAQ</a>
+            </div>
+            <button class="md:hidden text-white">
+                <i data-lucide="menu"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto px-4 py-12 flex flex-col items-center justify-center">
+        
+        <!-- Hero Section -->
+        <div class="text-center max-w-3xl mb-12">
+            <div class="flex justify-center gap-3 mb-6 opacity-80">
+                <i data-lucide="youtube" class="w-6 h-6 hover:text-red-500 transition-colors"></i>
+                <i data-lucide="instagram" class="w-6 h-6 hover:text-pink-500 transition-colors"></i>
+                <i data-lucide="facebook" class="w-6 h-6 hover:text-blue-500 transition-colors"></i>
+                <i data-lucide="music-2" class="w-6 h-6 hover:text-teal-400 transition-colors"></i> <!-- TikTok representation -->
+                <i data-lucide="twitter" class="w-6 h-6 hover:text-blue-400 transition-colors"></i>
+            </div>
+            <h1 class="text-4xl md:text-6xl font-bold mb-6">
+                Unduh Video dari <br> <span class="gradient-text">Semua Sosial Media</span>
+            </h1>
+            <p class="text-gray-400 text-lg mb-8">
+                Satu alat untuk TikTok, Instagram, Facebook, Twitter, dan YouTube. <br>Unduh MP4, MP3, Stories, dan Reels tanpa watermark.
+            </p>
+
+            <!-- Search Box -->
+            <div class="glass-panel p-2 rounded-2xl flex flex-col md:flex-row gap-2 shadow-2xl shadow-indigo-900/20 max-w-2xl mx-auto transition-all duration-300 focus-within:ring-2 focus-within:ring-indigo-500/50">
+                <div class="flex-grow relative">
+                    <div class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400">
+                        <i data-lucide="link-2"></i>
+                    </div>
+                    <input type="text" id="urlInput" 
+                        placeholder="Tempel tautan TikTok, IG, FB, atau YouTube..." 
+                        class="w-full bg-transparent border-none text-white placeholder-gray-500 py-4 pl-12 pr-4 focus:ring-0 focus:outline-none rounded-xl"
+                    >
+                </div>
+                <button onclick="processUrl()" class="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-semibold py-4 px-8 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/30">
+                    <span>Proses</span>
+                    <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p id="errorMsg" class="text-red-400 mt-4 hidden text-sm font-medium animate-pulse bg-red-400/10 py-2 px-4 rounded-lg inline-block"></p>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loaderSection" class="hidden flex-col items-center justify-center py-12">
+            <div class="loader mb-4"></div>
+            <p class="text-gray-400 animate-pulse" id="loadingText">Mendeteksi platform...</p>
+        </div>
+
+        <!-- Result Section -->
+        <div id="resultSection" class="hidden w-full max-w-4xl animate-fade-in-up">
+            <div class="glass-panel rounded-3xl overflow-hidden shadow-2xl">
+                <div class="grid md:grid-cols-5 gap-0">
+                    
+                    <!-- Thumbnail/Icon Side -->
+                    <div class="md:col-span-2 bg-black/50 relative group flex items-center justify-center min-h-[250px] md:min-h-full p-6">
+                        <!-- Dynamic Thumbnail Image -->
+                        <img id="videoThumb" src="" alt="Thumbnail" class="w-full h-full object-cover absolute inset-0 opacity-60 hidden">
+                        
+                        <!-- Fallback Icon if no thumbnail -->
+                        <div id="platformIconPlaceholder" class="z-10 flex flex-col items-center justify-center">
+                            <div class="w-20 h-20 rounded-2xl flex items-center justify-center shadow-2xl mb-4 transition-transform group-hover:scale-110" id="platformIconBg">
+                                <i id="platformIcon" class="w-10 h-10 text-white"></i>
+                            </div>
+                            <span class="text-xs font-mono text-gray-400 bg-black/50 px-2 py-1 rounded">PREVIEW</span>
+                        </div>
+                    </div>
+
+                    <!-- Details Side -->
+                    <div class="md:col-span-3 p-6 md:p-8 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center gap-2 mb-4">
+                                <span id="platformBadge" class="text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-sm">
+                                    PLATFORM
+                                </span>
+                                <span class="bg-gray-700/50 text-gray-300 text-[10px] font-bold px-2 py-1 rounded border border-white/10">VIDEO</span>
+                            </div>
+                            <h2 id="videoTitle" class="text-xl font-bold mb-2 line-clamp-2 text-white">Judul Video Ditemukan</h2>
+                            <p id="videoMeta" class="text-gray-400 text-xs mb-6 font-mono">ID: <span class="text-indigo-400">LOADING...</span></p>
+                        </div>
+
+                        <!-- Dynamic Download Options -->
+                        <div class="bg-brand-dark/30 rounded-xl overflow-hidden border border-white/5 backdrop-blur-sm">
+                            <div class="p-3 border-b border-white/5 flex justify-between items-center bg-white/5">
+                                <span class="font-semibold text-xs text-gray-300">Opsi Unduhan Tersedia</span>
+                            </div>
+                            
+                            <div id="downloadOptions" class="divide-y divide-white/5">
+                                <!-- Options will be injected via JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 mt-12 bg-black/20 backdrop-blur-sm">
+        <div class="container mx-auto px-6 py-8">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="text-gray-500 text-sm">
+                    &copy; 2024 UniSave. Alat Edukasi & Utilitas.
+                </div>
+                <div class="flex gap-6">
+                    <a href="#" class="text-gray-500 hover:text-indigo-400 transition-colors"><i data-lucide="globe" class="w-5 h-5"></i></a>
+                    <a href="#" class="text-gray-500 hover:text-indigo-400 transition-colors"><i data-lucide="github" class="w-5 h-5"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Info Modal (Hidden by default) -->
+    <div id="infoModal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeModal()"></div>
+        <div class="glass-modal rounded-2xl max-w-md w-full p-6 relative z-10 transform scale-95 opacity-0 transition-all duration-300" id="modalContent">
+            <div class="flex items-center gap-4 mb-4">
+                <div class="bg-indigo-500/20 p-3 rounded-full text-indigo-400">
+                    <i data-lucide="info" class="w-6 h-6"></i>
+                </div>
+                <h3 class="text-xl font-bold">Informasi Demo</h3>
+            </div>
+            <p class="text-gray-300 mb-6 leading-relaxed">
+                Anda berhasil mengklik tombol unduh untuk <span id="modalTarget" class="font-bold text-white">Target</span>.
+            </p>
+            <div class="bg-white/5 p-4 rounded-xl border border-white/10 mb-6">
+                <p class="text-xs text-gray-400 font-mono">
+                    <span class="text-indigo-400 font-bold">NOTE:</span> Website ini adalah <span class="text-white">Template Frontend (UI)</span>. Untuk mengunduh video asli dari server YouTube/TikTok, diperlukan koneksi ke Backend Server (API) untuk melewati enkripsi dan CORS policy.
+                </p>
+            </div>
+            <button onclick="closeModal()" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-semibold py-3 px-6 rounded-xl transition-all">
+                Mengerti
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-white text-black px-5 py-4 rounded-xl shadow-2xl transform translate-y-48 transition-transform duration-300 z-50 flex items-center gap-3 border-l-4 border-indigo-500">
+        <div class="bg-indigo-100 text-indigo-600 p-2 rounded-full">
+            <i id="toastIcon" data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
+        </div>
+        <div>
+            <h4 class="font-bold text-sm" id="toastTitle">Sedang Memproses</h4>
+            <p class="text-xs text-gray-600" id="toastMsg">Menghubungkan ke server...</p>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Elements
+        const urlInput = document.getElementById('urlInput');
+        const loader = document.getElementById('loaderSection');
+        const loadingText = document.getElementById('loadingText');
+        const resultSection = document.getElementById('resultSection');
+        const errorMsg = document.getElementById('errorMsg');
+        const infoModal = document.getElementById('infoModal');
+        const modalContent = document.getElementById('modalContent');
+        
+        // Result Elements
+        const videoThumb = document.getElementById('videoThumb');
+        const platformIconPlaceholder = document.getElementById('platformIconPlaceholder');
+        const platformIconBg = document.getElementById('platformIconBg');
+        const platformIcon = document.getElementById('platformIcon');
+        const platformBadge = document.getElementById('platformBadge');
+        const videoTitle = document.getElementById('videoTitle');
+        const videoMeta = document.getElementById('videoMeta');
+        const downloadOptions = document.getElementById('downloadOptions');
+
+        // Platform Config
+        const platforms = {
+            youtube: {
+                name: "YouTube",
+                colorClass: "bg-youtube", // defined in CSS
+                icon: "youtube",
+                bgGradient: "bg-red-600",
+                detect: (url) => url.includes('youtube.com') || url.includes('youtu.be')
+            },
+            tiktok: {
+                name: "TikTok",
+                colorClass: "bg-tiktok",
+                icon: "music-2", // generic music note for tiktok
+                bgGradient: "bg-gray-800",
+                detect: (url) => url.includes('tiktok.com')
+            },
+            instagram: {
+                name: "Instagram",
+                colorClass: "bg-instagram",
+                icon: "instagram",
+                bgGradient: "bg-pink-600",
+                detect: (url) => url.includes('instagram.com')
+            },
+            facebook: {
+                name: "Facebook",
+                colorClass: "bg-facebook",
+                icon: "facebook",
+                bgGradient: "bg-blue-600",
+                detect: (url) => url.includes('facebook.com') || url.includes('fb.watch')
+            },
+            twitter: {
+                name: "Twitter / X",
+                colorClass: "bg-twitter",
+                icon: "twitter",
+                bgGradient: "bg-sky-500",
+                detect: (url) => url.includes('twitter.com') || url.includes('x.com')
+            }
+        };
+
+        function getYouTubeID(url) {
+            const regExp = /^.*((youtu.be\/)|(v\/)|(\/u\/\w\/)|(embed\/)|(watch\?))\??v?=?([^#&?]*).*/;
+            const match = url.match(regExp);
+            return (match && match[7].length == 11) ? match[7] : false;
+        }
+
+        function processUrl() {
+            const url = urlInput.value.trim();
+            
+            // Reset UI
+            errorMsg.classList.add('hidden');
+            resultSection.classList.add('hidden');
+            videoThumb.classList.add('hidden');
+            platformIconPlaceholder.classList.remove('hidden');
+
+            if (!url) {
+                showError("Mohon tempelkan tautan video terlebih dahulu.");
+                return;
+            }
+
+            // Detect Platform
+            let detected = null;
+            let platformKey = null;
+
+            for (const key in platforms) {
+                if (platforms[key].detect(url)) {
+                    detected = platforms[key];
+                    platformKey = key;
+                    break;
+                }
+            }
+
+            if (!detected) {
+                showError("Platform tidak dikenali atau tautan tidak valid. Coba YouTube, IG, TikTok, FB, atau Twitter.");
+                return;
+            }
+
+            // Show Loader
+            loadingText.innerText = `Menganalisis tautan ${detected.name}...`;
+            loader.classList.remove('hidden');
+            loader.classList.add('flex');
+
+            // Simulate API processing
+            setTimeout(() => {
+                loader.classList.add('hidden');
+                loader.classList.remove('flex');
+                
+                renderResult(detected, platformKey, url);
+            }, 1500);
+        }
+
+        function renderResult(platform, key, url) {
+            // Update UI elements based on platform
+            
+            // 1. Badge & Icon
+            platformBadge.className = `text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-sm ${platform.colorClass}`;
+            platformBadge.innerText = platform.name;
+            
+            // Icon handling (Lucide needs re-render usually, but setting innerHTML works for simple swap if we init again)
+            // Here we just change classes mainly
+            platformIconBg.className = `w-20 h-20 rounded-2xl flex items-center justify-center shadow-2xl mb-4 transition-transform group-hover:scale-110 ${platform.bgGradient}`;
+            
+            // Re-inject icon SVG using Lucide name
+            platformIcon.setAttribute('data-lucide', platform.icon);
+            lucide.createIcons(); // Re-scan to render the new icon
+
+            // 2. Thumbnail Logic
+            if (key === 'youtube') {
+                const vidId = getYouTubeID(url);
+                if (vidId) {
+                    videoThumb.src = `https://img.youtube.com/vi/${vidId}/hqdefault.jpg`;
+                    videoThumb.classList.remove('hidden');
+                    platformIconPlaceholder.classList.add('hidden'); // Hide icon if we have real thumb
+                    videoMeta.innerHTML = `YouTube ID: <span class="text-indigo-400 font-mono">${vidId}</span>`;
+                }
+            } else {
+                // For other platforms, we don't have direct thumbnail access in frontend only
+                // So we keep the Icon Placeholder visible
+                videoMeta.innerHTML = `Link: <span class="text-indigo-400 font-mono line-clamp-1">${url.substring(0, 30)}...</span>`;
+            }
+
+            // 3. Title (Mock)
+            videoTitle.innerText = `Video ${platform.name} Ditemukan`;
+
+            // 4. Generate Download Options based on Platform
+            let optionsHtml = '';
+            
+            if (key === 'tiktok') {
+                optionsHtml += createOptionRow('MP4', 'Tanpa Watermark', 'HD', 'video');
+                optionsHtml += createOptionRow('MP4', 'Dengan Watermark', 'SD', 'video');
+                optionsHtml += createOptionRow('MP3', 'Audio Only', '128kbps', 'music');
+            } else if (key === 'youtube') {
+                optionsHtml += createOptionRow('MP4', '1080p Full HD', '~150 MB', 'video');
+                optionsHtml += createOptionRow('MP4', '720p HD', '~80 MB', 'video');
+                optionsHtml += createOptionRow('MP3', 'Audio HQ', '320kbps', 'music');
+            } else if (key === 'instagram') {
+                optionsHtml += createOptionRow('MP4', 'Reels / Video', 'Original', 'video');
+                optionsHtml += createOptionRow('JPG', 'Foto Cover', 'HD', 'image');
+            } else {
+                // Generic (FB, Twitter)
+                optionsHtml += createOptionRow('MP4', 'SD Quality', '480p', 'video');
+                optionsHtml += createOptionRow('MP4', 'HD Quality', '720p', 'video');
+            }
+
+            downloadOptions.innerHTML = optionsHtml;
+            lucide.createIcons(); // refresh icons in new html
+
+            resultSection.classList.remove('hidden');
+            resultSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function createOptionRow(format, label, detail, iconName) {
+            return `
+                <div class="flex items-center justify-between p-3 hover:bg-white/5 transition-colors group">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-white/10 text-gray-300 p-2 rounded-lg group-hover:text-white group-hover:bg-indigo-500/20 transition-colors">
+                            <i data-lucide="${iconName}" class="w-4 h-4"></i>
+                        </div>
+                        <div class="flex flex-col">
+                            <span class="font-bold text-sm text-gray-200">${format} - ${label}</span>
+                            <span class="text-[10px] text-gray-500">${detail}</span>
+                        </div>
+                    </div>
+                    <button onclick="downloadAction('${format} - ${label}')" class="bg-white/10 hover:bg-indigo-600 text-white p-2 rounded-lg text-xs font-medium transition-all hover:scale-105">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `;
+        }
+
+        function showError(msg) {
+            errorMsg.innerText = msg;
+            errorMsg.classList.remove('hidden');
+        }
+
+        // --- NEW: Improved Download Simulation & Modal Feedback ---
+
+        function downloadAction(type) {
+            // 1. Show processing toast
+            const toast = document.getElementById('toast');
+            const toastTitle = document.getElementById('toastTitle');
+            const toastMsg = document.getElementById('toastMsg');
+            const toastIcon = document.getElementById('toastIcon');
+            
+            // Reset toast state
+            toastTitle.innerText = "Mempersiapkan File";
+            toastMsg.innerText = `Mengambil data untuk ${type}...`;
+            toastIcon.setAttribute('data-lucide', 'loader-2');
+            toastIcon.classList.add('animate-spin');
+            toast.classList.remove('translate-y-48');
+            lucide.createIcons();
+
+            // 2. Simulate delay (Processing)
+            setTimeout(() => {
+                // Change toast to "Downloading"
+                toastTitle.innerText = "Mengunduh...";
+                toastMsg.innerText = "Mohon tunggu sebentar";
+            }, 1500);
+
+            // 3. Finish Simulation and Show Modal
+            setTimeout(() => {
+                toast.classList.add('translate-y-48'); // Hide toast
+                openModal(type);
+            }, 3000);
+        }
+
+        function openModal(type) {
+            const modalTarget = document.getElementById('modalTarget');
+            modalTarget.innerText = type;
+
+            infoModal.classList.remove('hidden');
+            // Small timeout to allow removing hidden class before animating opacity
+            setTimeout(() => {
+                modalContent.classList.remove('scale-95', 'opacity-0');
+                modalContent.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeModal() {
+            modalContent.classList.remove('scale-100', 'opacity-100');
+            modalContent.classList.add('scale-95', 'opacity-0');
+            
+            setTimeout(() => {
+                infoModal.classList.add('hidden');
+            }, 300);
+        }
+
+        // Allow Enter key
+        urlInput.addEventListener("keypress", function(event) {
+            if (event.key === "Enter") {
+                processUrl();
+            }
+        });
+    </script>
+</body>
+</html>
